@@ -134,6 +134,7 @@
     <Compile Include="DbSchema\DbViewModel.cs" />
     <Compile Include="DbSchema\Provider\MySqlSchema.cs" />
     <Compile Include="DbSchema\Provider\OracleSchema.cs" />
+    <Compile Include="DbSchema\Provider\DmSchema.cs" />
     <Compile Include="DbSchema\Provider\PostgreSqlSchema.cs" />
     <Compile Include="DbSchema\Provider\SQLiteSchema.cs" />
     <Compile Include="DbSchema\Provider\SqlServerSchema.cs" />

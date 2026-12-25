@@ -154,6 +154,9 @@
   <data name="Icons_16x16_Datas" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Icons.16x16.Datas.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="Icons_16x16_Dm" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\DbIcons\Icons.16x16.dm.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="Icons_16x16_Help" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Icons.16x16.Help.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>

@@ -95,14 +95,14 @@
 
 | 格式 | MySQL | PostgreSQL | SQL Server | Oracle | SQLite | 达梦 |
 | --- | --- | --- | --- | --- | --- | --- |
-| ADO.NET | √ | √ | √ | √ | √ | - |
-| JDBC URL | √ | √ | √ | √ | √ | - |
-| ODBC（DSN-less） | √ | √ | √ | √ | √ | - |
+| ADO.NET | √ | √ | √ | √ | √ | √ |
+| JDBC URL | √ | √ | √ | √ | √ | √ |
+| ODBC（DSN-less） | √ | √ | √ | √ | √ | √ |
 | OLE DB | - | - | √ | √ | - | - |
-| SQLAlchemy URL | √ | √ | √ | - | √ | - |
+| SQLAlchemy URL | √ | √ | √ | - | √ | √ |
 | Node.js URL | √ | √ | √ | - | - | - |
 | Go DSN | √ | √ | - | - | - | - |
-| PHP PDO DSN | √ | √ | √ | √ | √ | - |
+| PHP PDO DSN | √ | √ | √ | √ | √ | √ |
 | Rust `DATABASE_URL` | √ | √ | √ | - | - | - |
 
 `-` 与「含占位符」的区别：
@@ -110,7 +110,7 @@
 - `-` 是**语义不存在**：该生态没有对应数据库类型的稳定实现（OLE DB 没有 MySQL 提供程序、Go 没有 SQL Server 驱动约定、sqlx 的 SQLite URL 斜杠规则与 SQLAlchemy 不同）。补任何字段都不会生成，菜单固定灰显。
 - 「含占位符」（`√` 且缺字段）是**数据缺失**：格式本身可用，只是当前连接配置少了主机、库名、SID 等，输出 `[...]` 让用户补齐。
 
-达梦整列为 `-`：当前的「数据库类型」下拉里没有达梦（`DbProviderConfig._settingFactory` 未注册），面板上无法建立达梦连接，因此 Go 的 `dm://user:pass@host:port` 不会由本功能生成。
+达梦的实现说明：ADO.NET 用 `DM.DmProvider` 的 `Server/Port/Schema/User Id/Password` 键值对，默认端口 5236；JDBC 为 `jdbc:dm://host:port/schema`；ODBC 使用 `DM8 ODBC DRIVER`；SQLAlchemy 为 `dm+dmPython://`（需额外 dmPython 驱动）；PHP PDO 输出 Oracle 兼容的 `oci:` DSN 作为临时格式（PHP 暂无官方 DM PDO 驱动）；OLE DB / Node.js / Go / Rust 无稳定生态约定，保持灰显。
 
 <a id="formats"></a>
 
@@ -131,6 +131,10 @@
 | Oracle | `Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=host)(PORT=port))(CONNECT_DATA=(SERVICE_NAME=db)));User ID=user;Password=password;` |
 | SQLite | `Data Source=path;`（配置了密码时追加 `Password=password;`） |
 | PostgreSQL | `Host=host;Port=port;Database=db;Username=user;Password=password;` |
+| 达梦 | `Server=host;Port=port;Schema=schema;User Id=user;Password=password;SchemaSensitive=false;` |
+
+> 达梦在 UI 下拉里的显示名随语言切换：中文界面显示「达梦」，英文界面显示「Dameng」。
+> 内部键值仍为 `DM`（见 `DbProviderConfig.DM` 常量），`providerName` 固定写 `DM.DmProvider`。
 
 SQL Server 的端口规则与工程内既有实现一致：端口为空或等于 1433 时省略，非默认端口才写成 `host,port`；具名实例写成 `host\instance`，不带端口。
 
@@ -278,7 +282,7 @@ mssql://[用户名]@srv1%5C[实例名]:1433/[数据库]
 
 MySQL 的 DSN 不是 URL，按 go-sql-driver 的语法原样插入用户名与密码（不做百分号编码），所以示例里的特殊字符保持原样；PostgreSQL 用 URL 形式，按第 6 节编码。
 
-SQL Server、Oracle、SQLite 没有对应的 Go DSN 约定，菜单灰显。达梦的 `dm://user:pass@host:port` 同样不生成：面板没有达梦连接类型。
+SQL Server、Oracle、SQLite 没有对应的 Go DSN 约定，菜单灰显。达梦的 `dm://user:pass@host:port` 同样不生成：当前 Go DSN 只支持 MySQL 与 PostgreSQL。
 
 占位符示例：
 
@@ -383,6 +387,7 @@ Go 的 MySQL DSN 与 PDO DSN 按各自语法原样拼接，不做编码。PHP �
 | SQL Server | 主机、端口、实例名（仅具名实例）、数据库、用户名、密码 |
 | MySQL / PostgreSQL | 主机、端口、数据库、用户名、密码 |
 | Oracle | 主机、端口、服务名（SID/服务名）、用户名、密码 |
+| 达梦 | 主机、端口、服务名（SID/服务名）、用户名、密码 |
 | SQLite | 文件路径、密码 |
 
 库名取值规则：
@@ -390,6 +395,7 @@ Go 的 MySQL DSN 与 PDO DSN 按各自语法原样拼接，不做编码。PHP �
 - **数据库节点**：始终取节点自身的数据库名（节点 `Tag` 上的 `Database.Name`），即使连接配置里的库名不同或为空也以节点为准。
 - **连接节点**：取连接配置里的库名（SQL Server 为 `Initial Catalog`，MySQL/PostgreSQL 为 `Database`）；没有则省略该行，不产生占位符。
 - **Oracle**：连接模型里的 `Instance` 是 `SERVICE_NAME`，节点名通常是 schema 用户而不是库名，因此只输出「服务名（SID/服务名）」行，不额外输出数据库行，避免同一值重复或语义冲突。
+- **达梦**：连接模型里的 `Instance` 存的是 Schema，与 Oracle 服务名一样只输出「服务名（SID/服务名）」行，不额外输出数据库行。
 - **SQLite**：库标识就是文件路径，只输出「文件路径」行，不重复输出数据库行。
 
 清单**不含数据库类型与连接名称**：数据库类型已由各字段的取值与标签体现，连接名称只是本地配置的别名，对拿到清单的人复现连接没有帮助。清单还不含 `=`、`;` 等连接串语法，避免被当成可解析的连接串误用。
@@ -397,7 +403,7 @@ Go 的 MySQL DSN 与 PDO DSN 按各自语法原样拼接，不做编码。PHP �
 ### 7.2 端口
 
 - 配置里显式填了端口：原样输出，例如 `端口: 3307`。
-- 配置里没填端口（`DbViewModel.Port` 为 0）：输出该数据库类型的标准默认端口——SQL Server 1433、MySQL 3306、PostgreSQL 5432、Oracle 1521——**不加任何标注**（没有「（默认）」、括号、星号或注释）。
+- 配置里没填端口（`DbViewModel.Port` 为 0）：输出该数据库类型的标准默认端口——SQL Server 1433、MySQL 3306、PostgreSQL 5432、Oracle 1521、达梦 5236——**不加任何标注**（没有「（默认）」、括号、星号或注释）。
 
 默认端口映射集中在一张按 Provider 索引的常量表中（`DbConnectionInfoFormatter.DefaultPorts`）；SQLite 没有端口，不参与该映射。补默认值的行与普通值一样直接呈现数字，不产生占位符，也不计入「待填写」数量。
 
@@ -510,7 +516,7 @@ Password: [password]
 | SQL Server 端口 | ADO.NET 省略默认的 1433；其余格式显式写出 | 与工程内既有 `ToSqlServerConnectionString` 行为保持一致，便于和界面保存的串对照 |
 | SQLite 相对/绝对路径 | 相对 `sqlite:///x.db`，绝对 `sqlite:////C:/x.db`；JDBC/PHP 统一把 `\` 换成 `/`；ODBC 保留原始反斜杠 | 各客户端对斜杠数量的约定不同，绝对路径多一个 `/` 表示从根开始 |
 | SQLite 加密库密码 | ADO.NET 追加 `Password=...`，其余格式不携带 | `Password` 是 System.Data.SQLite 的私有扩展，JDBC/ODBC/PDO 没有等价语义 |
-| 达梦 | 全部灰显 | 面板没有达梦连接类型（`DbProviderConfig` 未注册），无法产生 `DbViewModel`；属于语义不存在，不是缺字段 |
+| 达梦 | 支持 ADO.NET、JDBC URL、ODBC（DSN-less）、SQLAlchemy URL、PHP PDO DSN；OLE DB、Node.js URL、Go DSN、Rust `DATABASE_URL` 灰显 | 没有对应的稳定生态约定；PHP 没有官方 DM PDO 驱动，以 Oracle 兼容的 `oci:` DSN 作为临时格式（见 5.8） |
 | 驱动名 | ODBC/OLE DB 使用常见发行版的驱动名（如 `ODBC Driver 17 for SQL Server`、`Oracle in OraClient19Home1`） | 驱动名随安装包与版本变化，目标机器若装的是其他版本需要手工替换 |
 | PDO 账号密码 | 不在 DSN 中 | PDO 通过构造参数传凭据；`sqlsrv` 也只用 `Server`/`Database` |
 | 连接参数清单的数据库名 | 包含 | 数据库节点取节点自身库名，连接节点取配置库名；Oracle/SQLite 不输出数据库行（见第 7 节） |

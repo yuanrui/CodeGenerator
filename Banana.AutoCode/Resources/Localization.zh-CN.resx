@@ -279,4 +279,7 @@
   <data name="ConnectionInfo_CopyFailed" xml:space="preserve">
     <value>复制失败：{0}</value>
   </data>
+  <data name="DbProviderDisplayDm" xml:space="preserve">
+    <value>达梦</value>
+  </data>
 </root>

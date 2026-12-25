@@ -7,6 +7,7 @@
 //------------------------------------------------------------------------------
 
 using Banana.AutoCode.DbSchema.Provider;
+using Banana.AutoCode.Resources;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -21,6 +22,7 @@ namespace Banana.AutoCode.DbSchema
         public const string Oracle = "Oracle";
         public const string SQLite = "SQLite";
         public const string PostgreSQL = "PostgreSQL";
+        public const string DM = "DM";
 
         public class NS
         {
@@ -35,6 +37,7 @@ namespace Banana.AutoCode.DbSchema
             public const string MySqlConnector = "MySql.Data.MySqlClient";
 #endif
             public const string Npgsql = "Npgsql";
+            public const string DM_DmProvider = "DM.DmProvider";
         }
 
         protected class ProviderFunc
@@ -93,6 +96,13 @@ namespace Banana.AutoCode.DbSchema
                 {
                     CreateDbSchemaBase = setting => new PostgreSqlSchema(setting.Name),
                     CreateViewModel = setting => setting.ToPostgreSqlModel()
+                }
+            },
+            {
+                NS.DM_DmProvider, new ProviderFunc
+                {
+                    CreateDbSchemaBase = setting => new DmSchema(setting.Name),
+                    CreateViewModel = setting => setting.ToDmModel()
                 }
             }
         };
@@ -166,6 +176,20 @@ namespace Banana.AutoCode.DbSchema
                         settings.Name = model.Name;
                         settings.ConnectionString = model.ToPostgreSqlConnectionString();
                         settings.ProviderName = NS.Npgsql;
+                        return settings;
+                    }
+                }
+            },
+            {
+                DM, new SettingFunc
+                {
+                    Port = 5236,
+                    ConnSettingFunc = model =>
+                    {
+                        var settings = new ConnectionStringSettings();
+                        settings.Name = model.Name;
+                        settings.ConnectionString = model.ToDmConnectionString();
+                        settings.ProviderName = NS.DM_DmProvider;
                         return settings;
                     }
                 }
@@ -246,6 +270,20 @@ namespace Banana.AutoCode.DbSchema
         public static string[] GetDataProviders()
         {
             return _settingFactory.Keys.ToArray();
+        }
+
+        /// <summary>
+        /// 返回数据库类型在下拉列表里的显示文案。
+        /// 达梦显示本地化名称（zh-CN：达梦，其他：Dameng），
+        /// 其余五种直接返回常量值（已是可读英文）。
+        /// </summary>
+        public static string GetDisplay(string provider)
+        {
+            if (string.Equals(provider, DM, StringComparison.Ordinal))
+            {
+                return Localization.DbProviderDisplayDm;
+            }
+            return provider;
         }
     }
 }

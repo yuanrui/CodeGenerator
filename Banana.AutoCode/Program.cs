@@ -1,4 +1,5 @@
 ﻿using Banana.AutoCode.Core;
+using Banana.AutoCode.DbSchema;
 #if NET
 using MySqlConnector;
 #else
@@ -29,6 +30,9 @@ namespace Banana.AutoCode
             DbProviderFactories.RegisterFactory("System.Data.SqlClient", SqlClientFactory.Instance);
             DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient", Microsoft.Data.SqlClient.SqlClientFactory.Instance);
             DbProviderFactories.RegisterFactory("Npgsql", NpgsqlFactory.Instance);
+            // 达梦：net8 不读取 app.config 的 system.data/DbProviderFactories，必须在此注册，
+            // 否则测试连接时 DbProviderFactories.GetFactory("DM.DmProvider") 抛 ArgumentException。
+            DbProviderFactories.RegisterFactory(DbProviderConfig.NS.DM_DmProvider, Dm.DmClientFactory.Instance);
 #endif
         }
 

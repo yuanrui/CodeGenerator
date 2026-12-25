@@ -73,18 +73,21 @@ namespace Banana.AutoCode.Forms
                 return;
             }
 
+            // provider 是下拉项的内部键值（常量，如 "DM"），
+            // 用作图标映射和 SelectedItem 判定；display 是绘制时给用户看的显示名。
             var provider = e.Index >= 0 && e.Index < combo.Items.Count
                 ? combo.GetItemText(combo.Items[e.Index])
                 : combo.Text;
+            var display = DbProviderConfig.GetDisplay(provider);
 
             // 设计器里不取图标，降级为纯文本绘制，避免设计时异常。
             if (this.DesignMode || combo.Items.Count == 0)
             {
-                DbIconComboBox.DrawPlain(e, combo, provider);
+                DbIconComboBox.DrawPlain(e, combo, display);
                 return;
             }
 
-            DbIconComboBox.Draw(e, combo, provider, provider);
+            DbIconComboBox.Draw(e, combo, display, provider);
         }
 
         private void InitModel(DbViewModel model)

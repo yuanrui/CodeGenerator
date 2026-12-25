@@ -279,4 +279,8 @@
   <data name="ConnectionInfo_CopyFailed" xml:space="preserve">
     <value>Copy failed: {0}</value>
   </data>
+  <data name="DbProviderDisplayDm" xml:space="preserve">
+    <value>Dameng</value>
+    <comment>Display name for DM (DaMeng) database provider in the dropdown list. zh-CN: 达梦</comment>
+  </data>
 </root>

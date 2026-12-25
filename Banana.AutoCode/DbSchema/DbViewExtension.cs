@@ -11,6 +11,7 @@ using MySqlConnector;
 #else
 using MySql.Data.MySqlClient;
 #endif
+using Dm;
 using Npgsql;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -259,6 +260,40 @@ namespace Banana.AutoCode.DbSchema
 #else
             builder.UserName = model.User;
 #endif
+
+            return builder.ToString();
+        }
+
+        public static DbViewModel ToDmModel(this ConnectionStringSettings connSetting)
+        {
+            var model = new DbViewModel();
+            model.Name = connSetting.Name;
+            model.Provider = DbProviderConfig.DM;
+
+            var builder = new DmConnectionStringBuilder(connSetting.ConnectionString);
+            model.Server = builder.Server;
+            model.Port = builder.Port == 0 ? 5236 : builder.Port;
+            model.User = builder.User;
+            model.Password = builder.Password;
+            model.Instance = builder.Schema;
+
+            return model;
+        }
+
+        public static string ToDmConnectionString(this DbViewModel model)
+        {
+            if (model.Port == 0)
+            {
+                model.Port = 5236;
+            }
+
+            var builder = new DmConnectionStringBuilder();
+            builder.Server = model.Server;
+            builder.Port = model.Port;
+            builder.User = model.User;
+            builder.Password = model.Password;
+            builder.Schema = model.Instance;
+            builder.SchemaSensitive = false;
 
             return builder.ToString();
         }

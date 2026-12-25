@@ -16,7 +16,7 @@ AutoCode (project name `Banana.AutoCode`, repository `CodeGenerator`) reads data
 4. Click **Run** in the toolbar.
 5. Take the generated files from `Output/<database>/`.
 
-- **Five databases**: SQL Server, MySQL, Oracle, PostgreSQL, and SQLite.
+- **Six databases**: SQL Server, MySQL, Oracle, PostgreSQL, SQLite, and Dameng.
 - **Template coverage**: MyBatis, JPA, ASP.NET MVC, EasyUI, LayUI, Entity Framework, plus SqlSugar, FreeSql, and Thrift RPC templates.
 - **Naming and mapping**: table prefixes/suffixes are stripped before PascalCase / camelCase conversion; each provider maps native types to template-ready type names.
 - **Multi-file output**: `TemplateFileManager` lets one template emit several files and create subdirectories.
@@ -37,7 +37,7 @@ AutoCode hands repetitive entities, CRUD, and front-end page scaffolding to temp
 
 | Tool | Form | Editable templates | Database coverage | Output | Multi-file | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| AutoCode | Windows WinForms desktop tool | T4 templates, directly editable | SQL Server, MySQL, Oracle, PostgreSQL, SQLite | Text files under `Output` | Yes, via `TemplateFileManager` | Windows only; no CLI |
+| AutoCode | Windows WinForms desktop tool | T4 templates, directly editable | SQL Server, MySQL, Oracle, PostgreSQL, SQLite, DM | Text files under `Output` | Yes, via `TemplateFileManager` | Windows only; no CLI |
 | CodeSmith Generator | Windows desktop tool | Its own templates, editable | Multiple databases (by edition and driver) | Code files | Yes | Commercial license; Windows only |
 | T4 Toolbox | T4 helper/template library in Visual Studio | T4 templates | Depends on data-access code in the templates | Text files | Depends on the template | Requires Visual Studio and T4 |
 | MyBatis-Plus Generator | Java ecosystem generator | Velocity / Freemarker and similar templates | Databases reachable over JDBC | Java / MyBatis-Plus source files | Yes | Tied to MyBatis-Plus and Java |
@@ -158,6 +158,7 @@ Available `providerName` values:
 | PostgreSQL | `Npgsql` | `Npgsql` |
 | SQLite | `System.Data.SQLite` | `System.Data.SQLite` |
 | Oracle | `Oracle.ManagedDataAccess.Client` | `Oracle.ManagedDataAccess.Client` |
+| Dameng | `DM.DmProvider` | `DM.DmProvider` |
 
 Adding, editing, and deleting connections in the UI all write back to this file; restart the app after manual edits so pre-seeded entries are picked up.
 
@@ -210,7 +211,7 @@ CodeGenerator/
 │  │  ├─ DbSchemaBase.cs                 # GetSchema and type mapping abstraction
 │  │  ├─ DbProviderConfig.cs             # provider registration and connection model
 │  │  ├─ DbSchemaFactory.cs              # creates a schema by ProviderName
-│  │  └─ Provider/                       # five database implementations
+│  │  └─ Provider/                       # six database implementations
 │  ├─ Templates/                         # built-in T4 templates by stack
 │  ├─ Config/                            # setting.config / db.config
 │  ├─ Thrift/                            # thrift.exe
@@ -231,7 +232,7 @@ CodeGenerator/
 <a id="features"></a>
 ## Key Features
 
-- **Five database engines**: MySQL, PostgreSQL, SQLite, SQL Server, and Oracle.
+- **Six database engines**: MySQL, PostgreSQL, SQLite, SQL Server, Oracle, and Dameng.
 - **Template-driven**: built-in T4 templates for MyBatis, JPA, Entity Framework, SqlSugar, FreeSql, EasyUI, LayUI, Thrift RPC, TypeScript entities, and more.
 - **Visual workflow**: connection management, database/table tree, column details, template browser, and run log in one docked window.
 - **Name normalization**: strips configured table prefixes/suffixes and converts names to PascalCase / CamelCase, producing class names such as `UserEntity`.
@@ -280,7 +281,7 @@ flowchart TB
         Manager["DbSchemaManager<br/>databases / tables / columns + naming"]
         Factory["DbSchemaFactory / DbProviderConfig<br/>provider selection and registration"]
         Base["DbSchemaBase<br/>GetSchema / type mapping"]
-        Providers["MySqlSchema / SqlServerSchema<br/>OracleSchema / PostgreSqlSchema / SQLiteSchema"]
+        Providers["MySqlSchema / SqlServerSchema<br/>OracleSchema / PostgreSqlSchema<br/>SQLiteSchema / DmSchema"]
         Model["Table / Column / Database"]
     end
 
@@ -322,7 +323,7 @@ The four layers and their nodes:
 
 - **UI layer (WinForms + DockPanelSuite)**: `Main` owns the toolbar and dock layout, `DbPanel` manages the connection drop-down and database tree, `TablePanel` shows column details, `TemplatePanel` browses and previews templates, `OutputPanel` shows the Trace log, and `OptionsPanel` / `DbConnBuilderPanel` handle naming rules, language, and connection editing.
 - **Generation orchestration**: `Main.DoRun` drives the template × table loop, `CustomHost` is the T4 host exposing `Table` to templates, `TemplatingEngine` runs mono/t4 + Roslyn, `TemplateFileManager.ttinclude` handles multi-file output; templates are read from `Templates` and artifacts are written to `Output`, and the Build button runs the Thrift step.
-- **Database metadata**: `DbSchemaManager` reads databases/tables/columns and applies naming conversion, `DbSchemaFactory` / `DbProviderConfig` select and register providers, `DbSchemaBase` abstracts `GetSchema` and type mapping, the five providers implement each database, and `Table` / `Column` / `Database` are the models.
+- **Database metadata**: `DbSchemaManager` reads databases/tables/columns and applies naming conversion, `DbSchemaFactory` / `DbProviderConfig` select and register providers, `DbSchemaBase` abstracts `GetSchema` and type mapping, the six providers implement each database, and `Table` / `Column` / `Database` are the models.
 - **Infrastructure and configuration**: `DataContext` / `DataContextScope` provide `DbProviderFactory` + Dapper, `app.config` / `AutoCode.dll.config` and the `Config` directory supply configuration, and `GlobalSetting` / `CultureHelper` / `Localization` supply naming rules, language, and localization.
 
 Naming and output rules:
@@ -671,7 +672,7 @@ Column metadata is loaded when `TablePanel` opens; the generation pass does not 
 <details>
 <summary>Which databases are supported?</summary>
 
-MySQL, PostgreSQL, SQLite, SQL Server, and Oracle. The `providerName` in the connection string must match the table above.
+MySQL, PostgreSQL, SQLite, SQL Server, Oracle, and Dameng. The `providerName` in the connection string must match the table above.
 
 </details>
 

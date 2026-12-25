@@ -16,7 +16,7 @@ AutoCode（工程名 `Banana.AutoCode`，仓库 `CodeGenerator`）读取数据�
 4. 点击工具栏 **Run**。
 5. 到 `Output/<数据库名>/` 取走生成文件。
 
-- **五种数据库**：SQL Server、MySQL、Oracle、PostgreSQL、SQLite。
+- **六种数据库**：SQL Server、MySQL、Oracle、PostgreSQL、SQLite、达梦。
 - **模板覆盖**：MyBatis、JPA、ASP.NET MVC、EasyUI、LayUI、Entity Framework，另有 SqlSugar、FreeSql、Thrift RPC 模板。
 - **命名与映射**：表名去前后缀后转 PascalCase / camelCase，各 Provider 把数据库类型映射为模板可用的类型名。
 - **多文件输出**：`TemplateFileManager` 支持一个模板拆分多个文件，并自动创建子目录。
@@ -37,7 +37,7 @@ AutoCode 把重复的实体、CRUD 和前端页面脚手架交给模板，让同
 
 | 工具 | 形态 | 模板可编辑性 | 数据库覆盖 | 输出方式 | 多文件支持 | 代价 |
 | --- | --- | --- | --- | --- | --- | --- |
-| AutoCode | Windows WinForms 桌面工具 | T4 模板，可直接编辑 | SQL Server、MySQL、Oracle、PostgreSQL、SQLite | 文本文件写入 `Output` | 支持，`TemplateFileManager` | 仅 Windows；无 CLI |
+| AutoCode | Windows WinForms 桌面工具 | T4 模板，可直接编辑 | SQL Server、MySQL、Oracle、PostgreSQL、SQLite、DM | 文本文件写入 `Output` | 支持，`TemplateFileManager` | 仅 Windows；无 CLI |
 | CodeSmith Generator | Windows 桌面工具 | 自有模板，可编辑 | 多种数据库（按版本与驱动） | 代码文件 | 支持 | 商业授权；仅 Windows |
 | T4 Toolbox | Visual Studio 中的 T4 辅助工具/模板库 | T4 模板 | 取决于模板中的数据访问代码 | 文本文件 | 取决于模板 | 依赖 Visual Studio 与 T4 |
 | MyBatis-Plus Generator | Java 生态生成器 | Velocity / Freemarker 等模板 | JDBC 可连接的数据库 | Java / MyBatis-Plus 源文件 | 支持 | 绑定 MyBatis-Plus 与 Java 技术栈 |
@@ -158,6 +158,7 @@ msbuild Banana.AutoCode\Banana.AutoCode.csproj /p:Configuration=Release /p:Platf
 | PostgreSQL | `Npgsql` | `Npgsql` |
 | SQLite | `System.Data.SQLite` | `System.Data.SQLite` |
 | Oracle | `Oracle.ManagedDataAccess.Client` | `Oracle.ManagedDataAccess.Client` |
+| 达梦 | `DM.DmProvider` | `DM.DmProvider` |
 
 界面中的新增、修改与删除连接都会写回这个文件；手工编辑后重启应用，确保读到预置项。
 
@@ -210,7 +211,7 @@ CodeGenerator/
 │  │  ├─ DbSchemaBase.cs                 # GetSchema、类型映射抽象
 │  │  ├─ DbProviderConfig.cs             # Provider 注册与连接串模型
 │  │  ├─ DbSchemaFactory.cs              # 按 ProviderName 创建 Schema
-│  │  └─ Provider/                       # 五种数据库实现
+│  │  └─ Provider/                       # 六种数据库实现
 │  ├─ Templates/                         # 内置 T4 模板（按技术栈分目录）
 │  ├─ Config/                            # setting.config / db.config
 │  ├─ Thrift/                            # thrift.exe
@@ -231,7 +232,7 @@ CodeGenerator/
 <a id="features"></a>
 ## 核心特性
 
-- **五种数据库元数据读取**：MySQL、PostgreSQL、SQLite、SQL Server、Oracle。
+- **六种数据库元数据读取**：MySQL、PostgreSQL、SQLite、SQL Server、Oracle、达梦。
 - **模板驱动**：内置 T4 模板覆盖 MyBatis、JPA、Entity Framework、SqlSugar、FreeSql、EasyUI、LayUI、Thrift RPC、TypeScript 实体等方向。
 - **可视化操作**：连接管理、库/表树、字段明细、模板浏览、运行日志都在同一个停靠式窗口中完成。
 - **命名规范化**：按配置移除表名前缀/后缀，并转换为 PascalCase / CamelCase，生成 `UserEntity` 这类类名。
@@ -280,7 +281,7 @@ flowchart TB
         Manager["DbSchemaManager<br/>库 / 表 / 列 + 命名转换"]
         Factory["DbSchemaFactory / DbProviderConfig<br/>Provider 选择与注册"]
         Base["DbSchemaBase<br/>GetSchema / 类型映射"]
-        Providers["MySqlSchema / SqlServerSchema<br/>OracleSchema / PostgreSqlSchema / SQLiteSchema"]
+        Providers["MySqlSchema / SqlServerSchema<br/>OracleSchema / PostgreSqlSchema<br/>SQLiteSchema / DmSchema"]
         Model["Table / Column / Database"]
     end
 
@@ -322,7 +323,7 @@ flowchart TB
 
 - **界面层（WinForms + DockPanelSuite）**：`Main` 负责工具栏与停靠布局，`DbPanel` 管连接下拉与库表树，`TablePanel` 显示字段明细，`TemplatePanel` 浏览与预览模板，`OutputPanel` 输出 Trace 日志，`OptionsPanel` / `DbConnBuilderPanel` 管命名规则、语言与连接编辑。
 - **生成编排层**：`Main.DoRun` 驱动「模板 × 数据表」双层循环，`CustomHost` 作为 T4 宿主向模板暴露 `Table`，`TemplatingEngine` 执行 mono/t4 + Roslyn，`TemplateFileManager.ttinclude` 负责多文件输出；模板输入来自 `Templates`，产物写入 `Output`，Build 按钮对应 Thrift 编译步骤。
-- **数据库元数据层**：`DbSchemaManager` 统一读取库/表/列并做命名转换，`DbSchemaFactory` / `DbProviderConfig` 选择与注册 Provider，`DbSchemaBase` 抽象 `GetSchema` 与类型映射，五个 Provider 落地各数据库，`Table` / `Column` / `Database` 为模型。
+- **数据库元数据层**：`DbSchemaManager` 统一读取库/表/列并做命名转换，`DbSchemaFactory` / `DbProviderConfig` 选择与注册 Provider，`DbSchemaBase` 抽象 `GetSchema` 与类型映射，六个 Provider 落地各数据库，`Table` / `Column` / `Database` 为模型。
 - **基础设施与配置**：`DataContext` / `DataContextScope` 提供 `DbProviderFactory` + Dapper，`app.config` / `AutoCode.dll.config` 与 `Config` 目录提供配置，`GlobalSetting` / `CultureHelper` / `Localization` 提供命名规则、语言与本地化。
 
 命名与输出规则：
@@ -671,7 +672,7 @@ namespace Banana.Data
 <details>
 <summary>支持哪些数据库？</summary>
 
-MySQL、PostgreSQL、SQLite、SQL Server、Oracle。连接串中的 `providerName` 需要与上表一致。
+MySQL、PostgreSQL、SQLite、SQL Server、Oracle、达梦。连接串中的 `providerName` 需要与上表一致。
 
 </details>
 

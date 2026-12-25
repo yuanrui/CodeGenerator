@@ -91,7 +91,8 @@ namespace Banana.AutoCode.Core
             { DbProviderConfig.SqlServer, 1433 },
             { DbProviderConfig.MySql, 3306 },
             { DbProviderConfig.Oracle, 1521 },
-            { DbProviderConfig.PostgreSQL, 5432 }
+            { DbProviderConfig.PostgreSQL, 5432 },
+            { DbProviderConfig.DM, 5236 }
         };
 
         /// <summary>
@@ -182,6 +183,13 @@ namespace Banana.AutoCode.Core
                     builder.AddValue(LabelFilePath, model.Instance, PlaceholderFilePath);
                     builder.AddValue(LabelPassword, model.Password, PlaceholderPassword);
                     break;
+
+                case DbProviderConfig.DM:
+                    // 达梦的 Instance 字段存的是 Schema（模式），语义等同 Oracle 的服务名。
+                    AddServerFields(builder, model.Server, port);
+                    builder.AddValue(LabelServiceName, model.Instance, PlaceholderServiceName);
+                    AddCredentialFields(builder, model);
+                    break;
             }
 
             return new DbConnectionInfoResult(builder.ToString(), builder.PlaceholderCount);
@@ -204,6 +212,7 @@ namespace Banana.AutoCode.Core
             if (String.Equals(value, DbProviderConfig.Oracle, StringComparison.OrdinalIgnoreCase)) return DbProviderConfig.Oracle;
             if (String.Equals(value, DbProviderConfig.SQLite, StringComparison.OrdinalIgnoreCase)) return DbProviderConfig.SQLite;
             if (String.Equals(value, DbProviderConfig.PostgreSQL, StringComparison.OrdinalIgnoreCase)) return DbProviderConfig.PostgreSQL;
+            if (String.Equals(value, DbProviderConfig.DM, StringComparison.OrdinalIgnoreCase)) return DbProviderConfig.DM;
 
             return null;
         }

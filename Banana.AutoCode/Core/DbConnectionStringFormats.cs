@@ -91,6 +91,7 @@ namespace Banana.AutoCode.Core
         public const String Oracle = "Oracle";
         public const String SQLite = "SQLite";
         public const String PostgreSQL = "PostgreSQL";
+        public const String DM = "DM";
 
         public const String PlaceholderHost = "ConnectionString_Placeholder_Host";
         public const String PlaceholderDatabase = "ConnectionString_Placeholder_Database";
@@ -103,6 +104,7 @@ namespace Banana.AutoCode.Core
         private const Int32 DefaultMySqlPort = 3306;
         private const Int32 DefaultOraclePort = 1521;
         private const Int32 DefaultPostgreSqlPort = 5432;
+        private const Int32 DefaultDmPort = 5236;
 
         /// <summary>
         /// 所有格式，顺序与右键菜单一致。
@@ -163,6 +165,7 @@ namespace Banana.AutoCode.Core
             if (String.Equals(value, Oracle, StringComparison.OrdinalIgnoreCase)) return Oracle;
             if (String.Equals(value, SQLite, StringComparison.OrdinalIgnoreCase)) return SQLite;
             if (String.Equals(value, PostgreSQL, StringComparison.OrdinalIgnoreCase)) return PostgreSQL;
+            if (String.Equals(value, DM, StringComparison.OrdinalIgnoreCase)) return DM;
 
             return null;
         }
@@ -184,6 +187,7 @@ namespace Banana.AutoCode.Core
                 case MySql: return DefaultMySqlPort;
                 case Oracle: return DefaultOraclePort;
                 case PostgreSQL: return DefaultPostgreSqlPort;
+                case DM: return DefaultDmPort;
                 default: return 0;
             }
         }
@@ -214,7 +218,8 @@ namespace Banana.AutoCode.Core
                 case DbConnectionFormat.SqlAlchemyUrl:
                     // SQLAlchemy 的 Oracle 方言需要额外驱动名，本功能不生成。
                     return normalized == SqlServer || normalized == MySql
-                        || normalized == SQLite || normalized == PostgreSQL;
+                        || normalized == SQLite || normalized == PostgreSQL
+                        || normalized == DM;
 
                 case DbConnectionFormat.NodeJsUrl:
                     // 任务约定的 Node.js 支持范围：postgres / mysql / mssql。
@@ -274,6 +279,9 @@ namespace Banana.AutoCode.Core
                     break;
                 case PostgreSQL:
                     BuildPostgreSql(format, model, template);
+                    break;
+                case DM:
+                    BuildDm(format, model, template);
                     break;
             }
 
@@ -807,6 +815,71 @@ namespace Banana.AutoCode.Core
                 template.Raw("pgsql:host=").RawOrPlaceholder(model.Server, PlaceholderHost)
                     .Raw(";port=").Raw(EffectivePort(model).ToString())
                     .Raw(";dbname=").RawOrPlaceholder(model.Instance, PlaceholderDatabase);
+            }
+        }
+
+        #endregion
+
+        #region DM (达梦)
+
+        /// <summary>
+        /// 达梦数据库连接串格式：
+        /// ADO.NET 用自带的 key=value 风格；
+        /// JDBC 用 dm.jdbc.driver.DmDriver；
+        /// ODBC 用 DM ODBC Driver；
+        /// SQLAlchemy 用 dm+dmPython（需 dmPython 驱动）。
+        /// 其他生态暂不生成。
+        /// </summary>
+        private static void BuildDm(DbConnectionFormat format, DbViewModel model, Template template)
+        {
+            if (format == DbConnectionFormat.AdoNet)
+            {
+                template.Raw("Server=").QuotedOrPlaceholder(model.Server, PlaceholderHost)
+                    .Raw(";Port=").Raw(EffectivePort(model).ToString())
+                    .Raw(";Schema=").QuotedOrPlaceholder(model.Instance, PlaceholderServiceName)
+                    .Raw(";User Id=").QuotedOrPlaceholder(model.User, PlaceholderUser)
+                    .Raw(";Password=").Raw(AdoQuote(model.Password))
+                    .Raw(";SchemaSensitive=false;");
+                return;
+            }
+
+            if (format == DbConnectionFormat.Jdbc)
+            {
+                // 达梦 JDBC URL 格式：jdbc:dm://host:port/schema 或 jdbc:dm://host:port?schema=xxx
+                template.Raw("jdbc:dm://").RawOrPlaceholder(model.Server, PlaceholderHost)
+                    .Raw(":").Raw(EffectivePort(model).ToString())
+                    .Raw("/").RawOrPlaceholder(model.Instance, PlaceholderServiceName);
+                return;
+            }
+
+            if (format == DbConnectionFormat.OdbcDsnLess)
+            {
+                template.Raw("Driver={DM8 ODBC DRIVER};Server=").OdbcOrPlaceholder(model.Server, PlaceholderHost)
+                    .Raw(";Port=").Raw(EffectivePort(model).ToString())
+                    .Raw(";Schema=").OdbcOrPlaceholder(model.Instance, PlaceholderServiceName)
+                    .Raw(";UID=").OdbcOrPlaceholder(model.User, PlaceholderUser)
+                    .Raw(";PWD=").Raw(OdbcValue(model.Password)).Raw(";");
+                return;
+            }
+
+            if (format == DbConnectionFormat.PhpPdoDsn)
+            {
+                // PHP 没有官方 DM PDO 驱动，生成 Oracle 兼容的 oci DSN 供手动改写。
+                template.Raw("oci:dbname=").RawOrPlaceholder(model.Server, PlaceholderHost)
+                    .Raw(":").Raw(EffectivePort(model).ToString())
+                    .Raw("/").RawOrPlaceholder(model.Instance, PlaceholderServiceName)
+                    .Raw(";charset=UTF8");
+                return;
+            }
+
+            if (format == DbConnectionFormat.SqlAlchemyUrl)
+            {
+                // SQLAlchemy 需要 dmPython 额外驱动
+                template.Raw("dm+dmPython://");
+                AppendUrlUserInfo(template, model);
+                template.Raw("@").RawOrPlaceholder(model.Server, PlaceholderHost)
+                    .Raw(":").Raw(EffectivePort(model).ToString())
+                    .Raw("/").EncodedOrPlaceholder(model.Instance, PlaceholderServiceName);
             }
         }
 

@@ -29,6 +29,7 @@ namespace Banana.AutoCode.Core
         public const String SQLiteKey = "db_sqlite";
         public const String SqlServerKey = "db_sqlserver";
         public const String OracleKey = "db_oracle";
+        public const String DmKey = "db_dm";
 
         private static readonly Dictionary<String, String> IconKeyMap = CreateIconKeyMap();
 
@@ -40,6 +41,7 @@ namespace Banana.AutoCode.Core
             { SQLiteKey, Properties.Resources.Icons_16x16_SQLite },
             { SqlServerKey, Properties.Resources.Icons_16x16_SqlServer },
             { OracleKey, Properties.Resources.Icons_16x16_Oracle },
+            { DmKey, Properties.Resources.Icons_16x16_Dm },
         };
 
         private static readonly Bitmap DefaultBitmap = Properties.Resources.Icons_16x16_Datas;
@@ -104,6 +106,7 @@ namespace Banana.AutoCode.Core
             map[DbProviderConfig.NS.System_Data_SqlClient] = SqlServerKey;
             map[DbProviderConfig.NS.Microsoft_Data_SqlClient] = SqlServerKey;
             map[DbProviderConfig.NS.Oracle_ManagedDataAccess_Client] = OracleKey;
+            map[DbProviderConfig.NS.DM_DmProvider] = DmKey;
 
             // 「数据库类型」下拉显示的是 ProviderName 的友好名称，这里一并登记，
             // 保证下拉项与连接树使用同一套图标映射。
@@ -112,6 +115,7 @@ namespace Banana.AutoCode.Core
             map[DbProviderConfig.SQLite] = SQLiteKey;
             map[DbProviderConfig.SqlServer] = SqlServerKey;
             map[DbProviderConfig.Oracle] = OracleKey;
+            map[DbProviderConfig.DM] = DmKey;
 
             return map;
         }

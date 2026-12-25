@@ -7,6 +7,7 @@
 //------------------------------------------------------------------------------
 
 using Banana.AutoCode.Core;
+using Banana.AutoCode.DbSchema;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -123,7 +124,9 @@ namespace Banana.AutoCode.Forms
 
             foreach (var item in combo.Items)
             {
-                var text = combo.GetItemText(item);
+                // 绘制时用的是 DbProviderConfig.GetDisplay(provider) 的显示名，
+                // 测量宽度也必须取显示名，否则本地化文本比常量长时会被截断。
+                var text = DbProviderConfig.GetDisplay(combo.GetItemText(item));
                 if (String.IsNullOrEmpty(text))
                 {
                     continue;

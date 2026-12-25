@@ -22,6 +22,8 @@
 | SQL Server | `Icons.32x32.sqlserver.png` | [`plugins/org.jkiss.dbeaver.ext.mssql/icons/mssql_icon@2x.png`](https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ext.mssql/icons/mssql_icon@2x.png) | 32×32 | 无，原图 |
 | Oracle | `Icons.16x16.oracle.png` | [`plugins/org.jkiss.dbeaver.ext.oracle/icons/oracle_icon.png`](https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ext.oracle/icons/oracle_icon.png) | 16×16 | 无，原图 |
 | Oracle | `Icons.32x32.oracle.png` | [`plugins/org.jkiss.dbeaver.ext.oracle/icons/oracle_icon@2x.png`](https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ext.oracle/icons/oracle_icon@2x.png) | 32×32 | 无，原图 |
+| DM（达梦） | `Icons.16x16.dm.png` | [`plugins/org.jkiss.dbeaver.ext.dameng/icons/dm_icon.png`](https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ext.dameng/icons/dm_icon.png) | 16×16 | 无，原图 |
+| DM（达梦） | `Icons.32x32.dm.png` | [`plugins/org.jkiss.dbeaver.ext.dameng/icons/dm_icon@2x.png`](https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ext.dameng/icons/dm_icon@2x.png) | 32×32 | 无，原图 |
 
 上游同时提供 16 px 与 `@2x`（32 px）PNG，因此无需缩放或重新导出，透明通道与配色保持不变。
 

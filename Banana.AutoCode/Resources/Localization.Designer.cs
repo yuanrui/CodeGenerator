@@ -545,5 +545,14 @@ namespace Banana.AutoCode.Resources {
                 return ResourceManager.GetString("ConnectionInfo_CopyFailed", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   查找类似 Dameng 的本地化字符串。中文：达梦
+        /// </summary>
+        public static string DbProviderDisplayDm {
+            get {
+                return ResourceManager.GetString("DbProviderDisplayDm", resourceCulture);
+            }
+        }
     }
 }
